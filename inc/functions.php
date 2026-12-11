@@ -71,5 +71,9 @@ function is_fk_error(PDOException $e): bool
 
 function produkt_bild(?string $bild): string
 {
-    return ($bild !== null && $bild !== '' && is_file(__DIR__ . '/../' . $bild)) ? $bild : 'img/produkte/platzhalter.svg';
+    // Vorlaeufig zeigen alle Produkte das Platzhalter-Bild, echte Produktfotos folgen spaeter.
+    // Danach diese Zeile wieder loeschen:
+    return 'img/produkte/platzhalter.png';
+
+    return ($bild !== null && $bild !== '' && is_file(__DIR__ . '/../' . $bild)) ? $bild : 'img/produkte/platzhalter.png';
 }
