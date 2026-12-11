@@ -28,7 +28,7 @@ if (!$istNeu) {
     )->fetch();
     if (!$row) {
         flash('Produkt nicht gefunden.', 'error');
-        redirect('produkte.php');
+        redirect('index.php');
     }
     $daten = array_merge($leer, array_map(fn($v) => $v ?? '', $row));
 }
@@ -99,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $pdo->commit();
             flash($istNeu ? 'Produkt wurde erfasst.' : 'Änderungen wurden gespeichert.');
-            redirect('produkt.php?id=' . $id);
+            redirect('index.php');
         } catch (PDOException $e) {
             $pdo->rollBack();
             $fehler['allgemein'] = 'Speichern fehlgeschlagen.' . (!empty(config()['debug']) ? ' ' . $e->getMessage() : '');
@@ -120,9 +120,9 @@ function feld(string $name, string $label, array $daten, array $fehler, string $
     echo '</div>';
 }
 
-layout_start($istNeu ? 'Neues Produkt' : 'Produkt bearbeiten', 'produkte.php');
+layout_start($istNeu ? 'Neues Produkt' : 'Produkt bearbeiten', $istNeu ? 'produkt_bearbeiten.php' : '');
 ?>
-<p><a href="<?= $istNeu ? 'produkte.php' : 'produkt.php?id=' . e($id) ?>">← Zurück</a></p>
+<p><a href="index.php">← Zurück zur Liste</a></p>
 <h1><?= $istNeu ? 'Neues Produkt erfassen' : 'Produkt #' . e($id) . ' bearbeiten' ?></h1>
 <?php if (isset($fehler['allgemein'])): ?><p class="flash flash-error"><?= e($fehler['allgemein']) ?></p><?php endif; ?>
 <?php if ($fehler && !isset($fehler['allgemein'])): ?><p class="flash flash-error">Bitte die markierten Felder korrigieren.</p><?php endif; ?>
@@ -182,6 +182,6 @@ layout_start($istNeu ? 'Neues Produkt' : 'Produkt bearbeiten', 'produkte.php');
     <datalist id="kameratypen"><option value="Systemkamera (DSLM)"><option value="Spiegelreflex (DSLR)"></datalist>
   </fieldset>
 
-  <p class="actions"><button class="btn" type="submit">Speichern</button></p>
+  <p class="actions"><button class="btn" type="submit">Speichern</button> <a href="index.php">Abbrechen</a></p>
 </form>
 <?php layout_end();

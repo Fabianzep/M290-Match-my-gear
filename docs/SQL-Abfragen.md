@@ -3,7 +3,7 @@
 Alle Abfragen laufen über PDO mit Prepared Statements (`:platzhalter`). Hier die wichtigsten,
 mit Datei und Zweck.
 
-## 1. Produktliste mit Kategorie (JOIN + LEFT JOIN) – `produkte.php`
+## 1. Produktliste mit Kategorie (JOIN + LEFT JOIN) – `index.php`
 
 ```sql
 SELECT p.ProduktNr, p.Name, p.Preis, p.Lagerbestand, m.Name AS Marke,
@@ -26,7 +26,7 @@ SELECT p.ProduktNr, p.Name, p.Preis, p.Lagerbestand, m.Name AS Marke,
   `CASE` die Kategorie.
 - Suche mit `LIKE '%…%'`; die Sortierung kommt aus einer festen Liste (Whitelist) im PHP-Code.
 
-## 2. Passende Objektive zu einer Kamera (n:m) – `kompatibilitaet.php`, `produkt.php`
+## 2. Passende Objektive zu einer Kamera (n:m) – nur in phpMyAdmin (nicht in der Oberfläche)
 
 ```sql
 SELECT p.ProduktNr, p.Name, p.Preis, m.Name AS Marke,
@@ -41,7 +41,7 @@ SELECT p.ProduktNr, p.Name, p.Preis, m.Name AS Marke,
 
 Die Zwischentabelle verbindet Kameras und Objektive; über drei JOINs kommen Name, Preis und Marke dazu.
 
-## 3. Empfehlungen anhand des Inventars (Unterabfrage) – `kompatibilitaet.php`
+## 3. Empfehlungen anhand des Inventars (Unterabfrage) – nur in phpMyAdmin (nicht in der Oberfläche)
 
 ```sql
 SELECT DISTINCT p.ProduktNr, p.Name, p.Preis, m.Name AS Marke, kp.Name AS FuerKamera, ko.Hinweis
@@ -59,7 +59,7 @@ SELECT DISTINCT p.ProduktNr, p.Name, p.Preis, m.Name AS Marke, kp.Name AS FuerKa
 Die Kunden-Kameras kommen aus dem Inventar; Objektive, die der Kunde schon besitzt, werden mit
 `NOT IN (Unterabfrage)` ausgeschlossen. `produkte` wird zweimal gejoint (Alias `p` und `kp`).
 
-## 4. Bestellungen mit Total (Aggregation) – `bestellungen.php`
+## 4. Bestellungen mit Total (Aggregation) – nur in phpMyAdmin (nicht in der Oberfläche)
 
 ```sql
 SELECT b.BestellNr, b.Bestelldatum, b.Status, ku.Vorname, ku.Nachname,
@@ -71,7 +71,7 @@ SELECT b.BestellNr, b.Bestelldatum, b.Status, ku.Vorname, ku.Nachname,
  ORDER BY b.Bestelldatum DESC;
 ```
 
-## 5. Kunden mit Anzahl Bestellungen und Inventar – `kunden.php`
+## 5. Kunden mit Anzahl Bestellungen und Inventar – nur in phpMyAdmin (nicht in der Oberfläche)
 
 ```sql
 SELECT ku.KundenNr, ku.Vorname, ku.Nachname,
@@ -94,10 +94,6 @@ die zwei Joins.
 | Produkt erfassen | `INSERT INTO produkte (…) VALUES (…)` + `INSERT INTO kameras/objektive/zubehoer` in **einer Transaktion** | `produkt_bearbeiten.php` |
 | Produkt ändern | `UPDATE produkte SET … WHERE ProduktNr = :id` + `UPDATE` im Subtyp | `produkt_bearbeiten.php` |
 | Produkt löschen | `DELETE FROM produkte WHERE ProduktNr = :id` (Subtyp per CASCADE). Bei Fehler 1451 (FK): `UPDATE produkte SET imSortiment = FALSE` | `produkt_loeschen.php` |
-| Kunde erfassen/ändern/löschen | `INSERT` / `UPDATE` / `DELETE FROM kunden` | `kunde_*.php` |
-| Kombination | `INSERT INTO kamera_objektiv` / `DELETE … WHERE KameraNr = :k AND ObjektivNr = :o` | `kompatibilitaet.php` |
-| Bestellstatus | `UPDATE bestellungen SET Status = :s WHERE BestellNr = :id` | `bestellungen.php` |
-| Inventar | `INSERT INTO inventareintraege` / `DELETE` | `inventar.php` |
 
 ## 7. SQL-Optimierung (Schritt 4 des Datenbankentwurfs)
 

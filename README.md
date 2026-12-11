@@ -1,10 +1,11 @@
-# FindMyGear – Webshop für Foto- und Video-Equipment (M290)
+# FindMyGear – interne Produktverwaltung (M290)
 
 Projektarbeit im Modul **M290 – Datenbanken abfragen und verändern** (BBZW Sursee).
 
-FindMyGear verkauft Kameras, Objektive und Zubehör für Content Creator. Die Besonderheit ist der
-**Kompatibilitäts-Check**: Man wählt eine Kamera (oder einen Kunden mit seinem Inventar) und sieht sofort,
-welche Objektive an das Bajonett passen, ob nativ, nur im Crop-Modus oder mit Adapter.
+FindMyGear verkauft Kameras, Objektive und Zubehör für Content Creator. Diese Website ist **kein Onlineshop**,
+sondern eine einfache **interne Verwaltungsoberfläche** für die Mitarbeitenden: Sie können die Produktdatenbank
+einsehen, durchsuchen und Produkte erfassen, bearbeiten und löschen (CRUD), ohne direkt auf Code oder Datenbank
+zuzugreifen. Warenkorb, Checkout, Zahlung und Kundenseiten gehören bewusst nicht dazu.
 
 - Live: https://m290.yanick-koch.bbzwinf.ch
 - ER-Diagramm (Chen) und Tabellenmodell: Miro-Board «FindMyGear – ER-Diagramm», Frames 5 und 6 (finale Version)
@@ -13,17 +14,12 @@ welche Objektive an das Bajonett passen, ob nativ, nur im Crop-Modus oder mit Ad
 
 | Pfad | Inhalt |
 |---|---|
-| `index.php` | Startseite mit Konzept und Kennzahlen |
-| `produkte.php`, `produkt.php` | Produktübersicht (Suche, Filter, Sortierung) und Detailseite |
-| `produkt_bearbeiten.php`, `produkt_loeschen.php` | Produkt erfassen, bearbeiten, löschen (INSERT / UPDATE / DELETE) |
-| `kompatibilitaet.php` | Kompatibilitäts-Check, Kombinationen hinzufügen/entfernen |
-| `kunden.php`, `kunde_bearbeiten.php`, `kunde_loeschen.php` | Kundenverwaltung (CRUD) |
-| `bestellungen.php` | Bestellungen mit Positionen und Total, Status ändern |
-| `inventar.php` | Inventar der Kunden (hinzufügen, löschen) |
-| `tabellen.php` | Rohansicht aller 10 Tabellen |
+| `index.php` | Produktdatenbank als Tabelle mit Suche (SELECT mit JOIN) |
+| `produkt_bearbeiten.php` | Produkt erfassen und bearbeiten (INSERT / UPDATE) |
+| `produkt_loeschen.php` | Produkt löschen (DELETE) |
 | `inc/` | Datenbankverbindung (PDO), Hilfsfunktionen, Layout |
 | `assets/` | CSS und JavaScript |
-| `img/` | Logo und Produktbilder (SVG-Platzhalter) |
+| `img/` | Produktbilder (SVG-Platzhalter) |
 | `sql/schema.sql` | Datenbankstruktur (10 Tabellen) |
 | `sql/data.sql` | Daten (105 Produkte + Testdaten) |
 | `sql/FindMyGear_dump.sql` | Export der aktuellen Datenbank (SQL-Dump) |
@@ -67,16 +63,16 @@ Die `.htaccess` sperrt `inc/`, `sql/`, `daten/`, `docs/` und `config.local.php` 
 
 ## Testdaten
 
-- 5 Testkunden, Passwort aller Testkunden: `Test1234!` (in der Datenbank nur als Hash gespeichert)
-- 6 Bestellungen mit 15 Positionen, 8 Inventareinträge (davon 5 extern gekauft, `BestellNr = NULL`)
+- 105 Produkte (35 Kameras, 50 Objektive, 20 Zubehör) von 21 Marken
+- Die Tabellen für Kunden, Bestellungen, Inventar und Kompatibilität bleiben in der Datenbank bestehen,
+  werden in der Verwaltungsoberfläche aber nicht bearbeitet. Ein Produkt, das schon bestellt wurde, kann deshalb
+  nicht gelöscht werden; es wird stattdessen als «ausgelistet» markiert.
 
 ## Sicherheit
 
 - Alle Abfragen mit **Prepared Statements** (PDO), keine Benutzereingabe direkt im SQL
-- Sortierung, Tabellennamen und Status nur über **Whitelists**
 - Jede Ausgabe mit `htmlspecialchars()` → Schutz vor **XSS**
 - Alle POST-Formulare mit **CSRF-Token**
-- Passwörter mit `password_hash()`
 - Zugangsdaten nur in `config.local.php` (nicht versioniert)
 
 ## Neu erzeugen der Daten

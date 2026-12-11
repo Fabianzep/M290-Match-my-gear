@@ -1,15 +1,10 @@
 <?php
-/** Gemeinsamer Seitenkopf und -fuss für alle Seiten. */
+/** Gemeinsamer Seitenkopf und -fuss der internen Produktverwaltung. */
 function layout_start(string $titel, string $aktiv = ''): void
 {
     $nav = [
-        'index.php'           => 'Start',
-        'produkte.php'        => 'Produkte',
-        'kompatibilitaet.php' => 'Kompatibilitäts-Check',
-        'kunden.php'          => 'Kunden',
-        'bestellungen.php'    => 'Bestellungen',
-        'inventar.php'        => 'Inventar',
-        'tabellen.php'        => 'Alle Tabellen',
+        'index.php'              => 'Produkte',
+        'produkt_bearbeiten.php' => 'Neues Produkt',
     ];
     ?>
 <!DOCTYPE html>
@@ -17,7 +12,7 @@ function layout_start(string $titel, string $aktiv = ''): void
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= e($titel) ?> – FindMyGear</title>
+  <title><?= e($titel) ?> – FindMyGear Verwaltung</title>
   <link rel="icon" href="img/logo-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/app.js" defer></script>
@@ -25,14 +20,11 @@ function layout_start(string $titel, string $aktiv = ''): void
 <body>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.php"><img src="img/logo.svg" alt="FindMyGear" width="190" height="40"></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hauptnavigation">Menü</button>
-    <nav id="hauptnavigation" class="main-nav" aria-label="Hauptnavigation">
-      <ul>
-        <?php foreach ($nav as $url => $label): ?>
-          <li><a href="<?= e($url) ?>"<?= $aktiv === $url ? ' aria-current="page"' : '' ?>><?= e($label) ?></a></li>
-        <?php endforeach; ?>
-      </ul>
+    <a class="brand" href="index.php">FindMyGear <span>Produktverwaltung</span></a>
+    <nav aria-label="Hauptnavigation">
+      <?php foreach ($nav as $url => $label): ?>
+        <a href="<?= e($url) ?>"<?= $aktiv === $url ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+      <?php endforeach; ?>
     </nav>
   </div>
 </header>
@@ -47,9 +39,6 @@ function layout_end(): void
 {
     ?>
 </main>
-<footer class="site-footer">
-  <div class="wrap">FindMyGear – Projektarbeit M290 Datenbanken · Produktbilder sind Platzhalter</div>
-</footer>
 </body>
 </html>
 <?php

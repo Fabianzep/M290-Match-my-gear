@@ -1,63 +1,91 @@
 <?php
+/**
+ * Produktdatenbank: alle Produkte in einer Tabelle (READ), mit Suche.
+ * JOIN auf marken, LEFT JOIN auf die drei Subtypen, um Kategorie und Details anzuzeigen.
+ */
 require_once __DIR__ . '/inc/functions.php';
 require_once __DIR__ . '/inc/layout.php';
 
-// Kennzahlen für die Startseite (je eine einfache Abfrage pro Tabelle)
-$anzahl = [
-    'Produkte'      => query('SELECT COUNT(*) FROM produkte')->fetchColumn(),
-    'Kameras'       => query('SELECT COUNT(*) FROM kameras')->fetchColumn(),
-    'Objektive'     => query('SELECT COUNT(*) FROM objektive')->fetchColumn(),
-    'Zubehör'       => query('SELECT COUNT(*) FROM zubehoer')->fetchColumn(),
-    'Marken'        => query('SELECT COUNT(*) FROM marken')->fetchColumn(),
-    'Kombinationen' => query('SELECT COUNT(*) FROM kamera_objektiv')->fetchColumn(),
-];
+$suche = trim((string)($_GET['q'] ?? ''));
 
-// Die neusten Kameras mit Markenname (JOIN)
-$neu = query(
-    'SELECT p.ProduktNr, p.Name, p.Preis, p.Bild, m.Name AS Marke
-       FROM produkte AS p
-       JOIN kameras  AS k ON k.ProduktNr = p.ProduktNr
-       JOIN marken   AS m ON m.MarkenNr  = p.MarkenNr
-      WHERE p.imSortiment = TRUE
-      ORDER BY p.Preis DESC
-      LIMIT 4'
-)->fetchAll();
+$sql = "SELECT p.ProduktNr, p.Name, p.Preis, p.Lagerbestand, p.Bild, p.imSortiment,
+               m.Name AS Marke,
+               CASE WHEN k.ProduktNr IS NOT NULL THEN 'Kamera'
+                    WHEN o.ProduktNr IS NOT NULL THEN 'Objektiv'
+                    ELSE 'Zubehör' END AS Kategorie,
+               k.Sensorformat, k.Typ, o.Brennweite, o.Lichtstaerke, z.Art
+          FROM produkte AS p
+          JOIN marken         AS m ON m.MarkenNr  = p.MarkenNr
+          LEFT JOIN kameras   AS k ON k.ProduktNr = p.ProduktNr
+          LEFT JOIN objektive AS o ON o.ProduktNr = p.ProduktNr
+          LEFT JOIN zubehoer  AS z ON z.ProduktNr = p.ProduktNr";
+$params = [];
+if ($suche !== '') {
+    $sql .= ' WHERE p.Name LIKE :q1 OR m.Name LIKE :q2';
+    $params['q1'] = $params['q2'] = '%' . $suche . '%';
+}
+$sql .= ' ORDER BY p.ProduktNr';
 
-layout_start('Start', 'index.php');
+$produkte = query($sql, $params)->fetchAll();
+
+/** Kurzinfo je nach Kategorie (Sensorformat, Brennweite/Lichtstärke oder Art). */
+function details(array $p): string
+{
+    if ($p['Kategorie'] === 'Kamera')   return $p['Sensorformat'] . ', ' . $p['Typ'];
+    if ($p['Kategorie'] === 'Objektiv') return $p['Brennweite'] . ' ' . $p['Lichtstaerke'];
+    return (string)$p['Art'];
+}
+
+layout_start('Produkte', 'index.php');
 ?>
-<section class="hero">
-  <div>
-    <h1>Finde Ausrüstung, die zu deiner Kamera passt.</h1>
-    <p>FindMyGear ist der Webshop für Content Creator: Kameras, Objektive und Zubehör.
-       Mit dem Kompatibilitäts-Check siehst du sofort, welche Objektive an dein Bajonett passen.</p>
-    <p class="actions">
-      <a class="btn" href="kompatibilitaet.php">Kompatibilitäts-Check starten</a>
-      <a class="btn btn-ghost" href="produkte.php">Alle Produkte</a>
-    </p>
-  </div>
-</section>
+<h1>Produktdatenbank</h1>
 
-<section aria-labelledby="zahlen">
-  <h2 id="zahlen">Sortiment in Zahlen</h2>
-  <ul class="stats">
-    <?php foreach ($anzahl as $label => $n): ?>
-      <li><strong><?= e($n) ?></strong><span><?= e($label) ?></span></li>
-    <?php endforeach; ?>
-  </ul>
-</section>
+<form class="toolbar" method="get" action="index.php">
+  <a class="btn" href="produkt_bearbeiten.php">+ Neues Produkt</a>
+  <label for="q">Suchen</label>
+  <input id="q" type="search" name="q" value="<?= e($suche) ?>" placeholder="z. B. Sony, 24-70">
+  <button class="btn btn-light" type="submit">Suchen</button>
+  <?php if ($suche !== ''): ?><a href="index.php">Suche zurücksetzen</a><?php endif; ?>
+</form>
 
-<section aria-labelledby="top">
-  <h2 id="top">Top-Kameras</h2>
-  <div class="cards">
-    <?php foreach ($neu as $p): ?>
-      <article class="card">
-        <a href="produkt.php?id=<?= e($p['ProduktNr']) ?>">
-          <img src="<?= e(produkt_bild($p['Bild'])) ?>" alt="<?= e($p['Marke'] . ' ' . $p['Name']) ?>" width="400" height="400" loading="lazy">
-          <h3><?= e($p['Marke']) ?> <?= e($p['Name']) ?></h3>
-        </a>
-        <p class="price"><?= e(chf($p['Preis'])) ?></p>
-      </article>
+<p><?= count($produkte) ?> Produkte</p>
+
+<?php if (!$produkte): ?>
+  <p>Keine Produkte gefunden.</p>
+<?php else: ?>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Bild</th><th scope="col">Nr</th><th scope="col">Produkt</th><th scope="col">Marke</th>
+        <th scope="col">Kategorie</th><th scope="col">Details</th><th scope="col" class="num">Preis</th>
+        <th scope="col" class="num">Lager</th><th scope="col">Status</th><th scope="col">Aktionen</th>
+      </tr>
+    </thead>
+    <tbody>
+    <?php foreach ($produkte as $p): ?>
+      <tr>
+        <td><img class="thumb" src="<?= e(produkt_bild($p['Bild'])) ?>" alt="" width="40" height="40" loading="lazy"></td>
+        <td><?= e($p['ProduktNr']) ?></td>
+        <td><?= e($p['Name']) ?></td>
+        <td><?= e($p['Marke']) ?></td>
+        <td><?= e($p['Kategorie']) ?></td>
+        <td><?= e(details($p)) ?></td>
+        <td class="num"><?= e(chf($p['Preis'])) ?></td>
+        <td class="num"><?= e($p['Lagerbestand']) ?></td>
+        <td class="nowrap"><?= $p['imSortiment'] ? 'im Sortiment' : 'ausgelistet' ?></td>
+        <td class="actions">
+          <a href="produkt_bearbeiten.php?id=<?= e($p['ProduktNr']) ?>">Bearbeiten</a>
+          <form method="post" action="produkt_loeschen.php" class="js-confirm" data-confirm="Produkt «<?= e($p['Name']) ?>» wirklich löschen?">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= e($p['ProduktNr']) ?>">
+            <button type="submit" class="btn btn-danger">Löschen</button>
+          </form>
+        </td>
+      </tr>
     <?php endforeach; ?>
-  </div>
-</section>
+    </tbody>
+  </table>
+</div>
+<?php endif; ?>
 <?php layout_end();

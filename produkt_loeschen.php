@@ -8,7 +8,7 @@
 require_once __DIR__ . '/inc/functions.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('produkte.php');
+    redirect('index.php');
 }
 csrf_check();
 $id = int_param($_POST, 'id');
@@ -23,4 +23,4 @@ try {
     query('UPDATE produkte SET imSortiment = FALSE WHERE ProduktNr = :id', ['id' => $id]);
     flash('Das Produkt kommt in Bestellungen oder Inventaren vor und kann nicht gelöscht werden. Es wurde stattdessen ausgelistet.', 'warn');
 }
-redirect('produkte.php');
+redirect('index.php');
