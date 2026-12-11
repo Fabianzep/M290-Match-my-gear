@@ -20,7 +20,7 @@ function layout_start(string $titel, string $aktiv = ''): void
 <body>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.php">FindMyGear <span>Produktverwaltung</span></a>
+    <a class="brand" href="index.php">FindMyGear</a>
     <nav aria-label="Hauptnavigation">
       <?php foreach ($nav as $url => $label): ?>
         <a href="<?= e($url) ?>"<?= $aktiv === $url ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>

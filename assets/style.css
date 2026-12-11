@@ -1,65 +1,181 @@
-/* FindMyGear – interne Produktverwaltung (bewusst schlicht) */
-:root {
-  --ink: #1f2a37;
-  --bg: #f7f5f0;
-  --line: #e2ddd3;
-  --head: #efeae0;
-  --accent: #1f2a37;
-  --danger: #b42318;
-  --link: #1d4ed8;
+/* FindMyGear Produktverwaltung */
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  background-color: #fdf6ec;
+  color: #222222;
 }
-* { box-sizing: border-box; }
-body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.4; }
-a { color: var(--link); }
-.wrap { width: min(1200px, 100% - 2rem); margin-inline: auto; }
-main.wrap { padding-bottom: 2rem; }
 
 /* Kopfzeile */
-.site-header { background: var(--accent); color: #fff; }
-.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 52px; flex-wrap: wrap; }
-.brand { color: #fff; font-weight: bold; font-size: 1.2rem; text-decoration: none; }
-.brand span { font-weight: normal; font-size: .9rem; opacity: .8; }
-.site-header nav a { color: #fff; text-decoration: none; margin-left: 1.2rem; }
-.site-header nav a[aria-current="page"] { text-decoration: underline; }
+.site-header {
+  background-color: #2c3e50;
+  color: white;
+  padding: 12px 20px;
+}
 
-h1 { font-size: 1.6rem; margin: 1.2rem 0 1rem; }
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.site-header nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 20px;
+}
+
+/* Inhalt */
+main {
+  padding: 10px 20px;
+}
+
+h1 {
+  font-size: 26px;
+}
 
 /* Buttons */
-.btn { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 3px; padding: .45rem .8rem; font: inherit; font-size: .9rem; text-decoration: none; cursor: pointer; }
-.btn-light { background: #fff; color: var(--ink); border: 1px solid #b9b2a5; }
-.btn-danger { background: var(--danger); padding: .25rem .6rem; font-size: .85rem; }
+.btn {
+  background-color: #e67e22;
+  color: white;
+  border: none;
+  padding: 7px 12px;
+  border-radius: 3px;
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+}
 
-/* Suchleiste */
-.toolbar { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
-input, select, textarea { font: inherit; font-size: .9rem; padding: .35rem .5rem; border: 1px solid #b9b2a5; border-radius: 3px; background: #fff; max-width: 100%; }
+.btn-light {
+  background-color: #dddddd;
+  color: black;
+}
+
+.btn-danger {
+  background-color: #c0392b;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+/* Suche */
+.toolbar {
+  margin-bottom: 10px;
+}
+
+.toolbar label {
+  margin-left: 10px;
+}
+
+input, select, textarea {
+  padding: 4px;
+  border: 1px solid #999999;
+  font-family: Arial, sans-serif;
+}
 
 /* Tabelle */
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
-thead th { background: var(--head); }
-.num { text-align: right; white-space: nowrap; }
-.thumb { width: 40px; height: 40px; object-fit: cover; display: block; }
-td.actions { white-space: nowrap; }
-td.actions form { display: inline; margin-left: .6rem; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  background-color: #f2e6d9;
+  text-align: left;
+  padding: 8px;
+}
+
+td {
+  padding: 8px;
+  border-bottom: 1px solid #e0d6c8;
+}
+
+.thumb {
+  width: 35px;
+  height: 35px;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+td.actions {
+  white-space: nowrap;
+}
+
+td.actions form {
+  display: inline;
+  margin-left: 8px;
+}
 
 /* Meldungen */
-.flash { padding: .6rem .8rem; margin: 1rem 0; border: 1px solid; }
-.flash-ok { background: #e7f6ec; border-color: #9fd3b0; }
-.flash-warn { background: #fff7e0; border-color: #e8c97a; }
-.flash-error { background: #fdecec; border-color: #e6a3a3; }
+.flash {
+  padding: 8px;
+  border: 1px solid #999999;
+  background-color: #ffffff;
+}
+
+.flash-ok {
+  background-color: #d4efdf;
+}
+
+.flash-warn {
+  background-color: #fcf3cf;
+}
+
+.flash-error {
+  background-color: #f5b7b1;
+}
 
 /* Formular */
-.form { max-width: 640px; }
-.form fieldset { border: 1px solid var(--line); background: #fff; padding: .8rem 1rem; margin: 0 0 1rem; }
-.form legend { font-weight: bold; }
-.field { display: flex; flex-direction: column; gap: .2rem; margin-bottom: .7rem; }
-.field label { font-size: .9rem; }
-.has-error input, .has-error select { border-color: var(--danger); }
-.error { color: var(--danger); font-size: .85rem; margin: 0; }
-label.check { display: flex; align-items: center; gap: .4rem; }
-.radio-row { display: flex; gap: 1.2rem; margin-bottom: .7rem; }
-.subtyp[hidden] { display: none; }
-.muted { color: #6b7280; }
-.actions { display: flex; gap: .8rem; align-items: center; }
-.nowrap { white-space: nowrap; }
+.form fieldset {
+  margin-bottom: 15px;
+  background-color: white;
+}
+
+.field {
+  margin-bottom: 10px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.field input, .field select, .field textarea {
+  width: 300px;
+}
+
+.error {
+  color: red;
+  margin: 2px 0;
+}
+
+.has-error input, .has-error select {
+  border: 1px solid red;
+}
+
+.radio-row label {
+  margin-right: 15px;
+}
+
+.subtyp[hidden] {
+  display: none;
+}
+
+.muted {
+  color: gray;
+}
